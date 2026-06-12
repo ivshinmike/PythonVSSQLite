@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Сравнение операторов = и LIKE в SQL</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.6;
+            background-color: #fff;
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 10px;
+        }
+        h2 {
+            color: #34495e;
+            margin-top: 30px;
+            border-left: 4px solid #3498db;
+            padding-left: 15px;
+        }
+        h3 {
+            color: #555;
+            margin-top: 20px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        th {
+            background-color: #34495e;
+            color: white;
+            font-weight: bold;
+        }
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        code {
+            background-color: #f5f5f5;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 2px 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+        pre {
+            background-color: #f5f5f5;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 15px;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+        ul {
+            list-style-type: disc;
+            margin-left: 30px;
+        }
+        .info-box {
+            background-color: #e8f4f8;
+            border-left: 4px solid #3498db;
+            padding: 15px;
+            margin: 20px 0;
+        }
+        @media print {
+            body {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1>Сравнение операторов = и LIKE в SQL</h1>
+    
+    <h2>Основные различия</h2>
+    <table>
+        <tr>
+            <th>Характеристика</th>
+            <th>= (равенство)</th>
+            <th>LIKE (поиск по шаблону)</th>
+        </tr>
+        <tr>
+            <td>Тип сравнения</td>
+            <td>Точное совпадение</td>
+            <td>Поиск по шаблону</td>
+        </tr>
+        <tr>
+            <td>Поддержка шаблонов</td>
+            <td>Нет</td>
+            <td>Да (% , _)</td>
+        </tr>
+        <tr>
+            <td>Производительность</td>
+            <td>Быстрее (индексы)</td>
+            <td>Медленнее (полное сканирование)</td>
+        </tr>
+        <tr>
+            <td>Регистр</td>
+            <td>Учитывается (зависит от БД)</td>
+            <td>Учитывается (зависит от БД)</td>
+        </tr>
+        <tr>
+            <td>Использование</td>
+            <td>Точное значение</td>
+            <td>Частичное совпадение</td>
+        </tr>
+    </table>
+    
+    <h2>Оператор = (равенство)</h2>
+    <p><strong>Оператор =</strong> используется для точного сравнения значений. Он находит только те записи, где значение точно совпадает с указанным.</p>
+    
+    <h3>Характеристики:</h3>
+    <ul>
+        <li>Точное совпадение всего значения</li>
+        <li>Работает с индексами (быстро)</li>
+        <li>Подходит для точных значений (ID, коды, точные строки)</li>
+    </ul>
+    
+    <h3>Пример из вашего проекта:</h3>
+    <pre>WHERE LOWER(genre) = LOWER(?)</pre>
+    <p>Найдет только фильмы с жанром точно "Drama". Не найдет "Drama | Crime" или "Action | Drama".</p>
+    
+    <h2>Оператор LIKE (поиск по шаблону)</h2>
+    <p><strong>Оператор LIKE</strong> используется для поиска по шаблону с использованием специальных символов-заполнителей.</p>
+    
+    <h3>Специальные символы:</h3>
+    <ul>
+        <li><strong>%</strong> - любая последовательность символов (включая пустую)</li>
+        <li><strong>_</strong> - ровно один символ</li>
+    </ul>
+    
+    <h3>Пример из вашего проекта:</h3>
+    <pre>WHERE LOWER(genre) LIKE 'drama |%'
+   OR LOWER(genre) LIKE '%| drama |%'
+   OR LOWER(genre) LIKE '%| drama'</pre>
+    <p>Найдет фильмы с жанром "Drama" в любой позиции: "Drama", "Drama | Crime", "Action | Drama | Thriller", "Crime | Drama".</p>
+    
+    <h2>Когда использовать</h2>
+    
+    <h3>Используйте = когда:</h3>
+    <ul>
+        <li>Нужно точное совпадение</li>
+        <li>Ищете числовые значения (year = 2005)</li>
+        <li>Ищете точные строки (director = 'Nolan')</li>
+        <li>Важна производительность</li>
+    </ul>
+    
+    <h3>Используйте LIKE когда:</h3>
+    <ul>
+        <li>Нужен поиск по части строки</li>
+        <li>Нужны шаблоны (%, _)</li>
+        <li>Поиск внутри текста ('%drama%')</li>
+        <li>Нечеткий поиск</li>
+    </ul>
+    
+    <h2>Примеры использования</h2>
+    <ul>
+        <li><strong>WHERE year = 2005</strong> - Точное совпадение года</li>
+        <li><strong>WHERE genre = 'Drama'</strong> - Точное совпадение жанра</li>
+        <li><strong>WHERE genre LIKE 'Drama%'</strong> - Жанр начинается с 'Drama'</li>
+        <li><strong>WHERE genre LIKE '%Drama%'</strong> - Жанр содержит 'Drama'</li>
+        <li><strong>WHERE genre LIKE '%Drama'</strong> - Жанр заканчивается на 'Drama'</li>
+        <li><strong>WHERE director LIKE 'Nolan%'</strong> - Режиссер начинается с 'Nolan'</li>
+    </ul>
+    
+    <h2>Производительность</h2>
+    <div class="info-box">
+        <p>Оператор = обычно быстрее, так как может использовать индексы базы данных. Оператор LIKE требует полного сканирования таблицы, особенно при использовании символов % в начале шаблона.</p>
+    </div>
+    
+    <h3>Рекомендации:</h3>
+    <ul>
+        <li>Используйте = для точных значений</li>
+        <li>LIKE '%text' (с % в начале) медленнее всего</li>
+        <li>LIKE 'text%' (с % в конце) может использовать индекс</li>
+        <li>Комбинируйте оба оператора для оптимальной производительности</li>
+    </ul>
+    
+    <h2>Заключение</h2>
+    <p>В вашем проекте правильная комбинация обоих операторов обеспечивает и производительность (= для точных совпадений), и гибкость (LIKE для частичных совпадений).</p>
+    
+    <div style="margin-top: 50px; padding-top: 20px; border-top: 2px solid #ddd; text-align: center; color: #888;">
+        <p>Для сохранения как PDF: откройте этот файл в браузере и используйте функцию "Печать" → "Сохранить как PDF"</p>
+    </div>
+</body>
+</html>
